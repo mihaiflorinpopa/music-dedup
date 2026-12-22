@@ -10,6 +10,11 @@ Music Dedup scans the playlists you made in the Music app, and your library. It 
 
 It's free, open source (MIT) and runs on macOS 14 or later. With Sync Library turned on, the cleanup also reaches your iPhone, iPad and other devices.
 
+<p align="center">
+  <img src="Resources/screenshots/within.png" alt="Music Dedup's Within Playlists tab: duplicates in two playlists, each with the entry it repeats" width="410">
+  <img src="Resources/screenshots/library.png" alt="Music Dedup's Library tab: songs in the library more than once, with the copy to keep and the extra copies checked" width="410">
+</p>
+
 ## Install
 
 1. Download `MusicDedup-<version>.dmg` from [Releases](../../releases/latest).
