@@ -9,6 +9,7 @@ VERSION="$(tr -d '[:space:]' < VERSION)"
 DMG="build/MusicDedup-$VERSION.dmg"
 PLIST="build/Music Dedup.app/Contents/Info.plist"
 BUILD="$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")"
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST")"
 PUBLIC_KEY="$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$PLIST" 2>/dev/null || true)"
 [ -n "$PUBLIC_KEY" ] || { echo "Resources/sparkle-public-key.txt is missing, so the app can't verify updates." >&2; exit 1; }
 
@@ -39,6 +40,8 @@ cat > build/appcast.xml <<XML
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>Music Dedup</title>
+    <!-- Checked by Sparkle 2.11 and later (SURequireFeedBundleIdentifier); older copies ignore it. -->
+    <sparkle:bundleIdentifier>$BUNDLE_ID</sparkle:bundleIdentifier>
     <item>
       <title>Music Dedup $VERSION</title>
       <pubDate>$DATE</pubDate>
@@ -55,4 +58,7 @@ XML
 # Sign the feed itself (SURequireSignedFeed): sign_update embeds the signature in the XML.
 sign build/appcast.xml
 sign --verify build/appcast.xml
+# Installed copies reject a feed that doesn't name the app, so never publish one.
+grep -qF "<sparkle:bundleIdentifier>$BUNDLE_ID</sparkle:bundleIdentifier>" build/appcast.xml \
+    || { echo "build/appcast.xml doesn't name $BUNDLE_ID, so installed copies would reject it." >&2; exit 1; }
 echo "Wrote and signed build/appcast.xml for $VERSION ($BUILD)"
