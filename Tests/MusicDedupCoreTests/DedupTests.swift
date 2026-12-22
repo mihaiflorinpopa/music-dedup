@@ -206,6 +206,19 @@ final class DedupTests: XCTestCase {
         XCTAssertEqual(findLibraryDuplicates([s(1, "X"), s(2, "Y"), s(3, "X")], options: .init(sameAlbum: true)).map { $0.map(\.id) }, [[1, 3]])
     }
 
+    func testEntryIDsAreUniqueAcrossPlaylistsAndSongs() {
+        func t(_ id: Int, _ name: String) -> Track { Track(id: id, name: name, artist: "Artist", duration: 200) }
+        // Both playlists repeat a song at position 2, and share both songs.
+        let p = Playlist(id: "P", name: "P", tracks: [t(1, "One"), t(2, "Two"), t(1, "One")])
+        let q = Playlist(id: "Q", name: "Q", tracks: [t(2, "Two"), t(1, "One"), t(2, "Two")])
+        let within = [p, q].flatMap { findDuplicates(in: $0) }
+        XCTAssertEqual(within.map(\.index), [2, 2])
+        XCTAssertEqual(Set(within.map(\.id)).count, 2)
+        let across = findCrossPlaylist([p, q], duplicates: within).joined().map(\.id)
+        XCTAssertEqual(across.count, 4)
+        XCTAssertEqual(Set(across).count, 4)
+    }
+
     func testCSVQuotesOnlyFieldsThatNeedIt() {
         XCTAssertEqual(csvLine(["a", "b c", ""]), "a,b c,\r\n")
         XCTAssertEqual(csvLine(["Hello, Goodbye", "Say \"Hi\"", "a\nb", "a\r\nb"]),

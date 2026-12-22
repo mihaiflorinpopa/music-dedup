@@ -36,7 +36,10 @@ public struct Playlist: Codable, Hashable, Sendable, Identifiable {
 /// One track at one position in one playlist: the unit that gets removed. Entries are equal when
 /// they're the same position holding the same track, whichever list found them, so one entry
 /// shown in two tabs is selected and removed once.
-public struct Entry: Hashable, Sendable {
+public struct Entry: Hashable, Sendable, Identifiable {
+    /// The whole entry: a List needs IDs that are unique across all its sections. By position or by
+    /// playlist alone, a row showed, and selected, the song of another section's row.
+    public var id: Entry { self }
     public let playlistID: String
     public let playlistName: String
     public let index: Int
