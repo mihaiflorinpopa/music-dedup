@@ -54,7 +54,7 @@ struct MatchingSettings: View {
                         detail: "Counts copies as one song only when they're also on the same album, like Music's Show Exact Duplicate Items. Copies on a single, a compilation or a reissue stay apart.")
                 }
                 Picker(selection: $model.tolerance) {
-                    ForEach([1.0, 2, 5, 10], id: \.self) { Text("\(Int($0)) seconds").tag($0) }
+                    ForEach([1.0, 2, 5, 10], id: \.self) { Text(counted(Int($0), "second")).tag($0) }
                 } label: {
                     OptionLabel(
                         title: "Length Difference",

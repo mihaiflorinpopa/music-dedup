@@ -104,7 +104,7 @@ struct ContentView: View {
             }
             ForEach(groups, id: \.[0]) { dups in
                 Section {
-                    ForEach(dups, id: \.index) { d in
+                    ForEach(dups) { d in
                         Toggle(isOn: isSelected(d)) { TrackRow(track: d.track, position: d.index, detail: repeats(d)) }
                             .contextMenu {
                                 // The same track twice is always a duplicate; only different tracks can be kept apart.
@@ -131,7 +131,7 @@ struct ContentView: View {
         List {
             ForEach(model.across, id: \.[0]) { group in
                 Section {
-                    ForEach(group, id: \.playlistID) { e in
+                    ForEach(group) { e in
                         Toggle(isOn: isSelected(e)) {
                             VStack(alignment: .leading) {
                                 Text(e.playlistName)
